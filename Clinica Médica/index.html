@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clínica Médica</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <h1><span class="sidebar-cross"></span>Clínica Médica</h1>
+    <span>Sistema de Gestão</span>
+  </div>
+  <div class="sidebar-section">Principal</div>
+  <button class="nav-item active" onclick="showPage('dashboard')">
+    <span class="icon">🏠</span> Dashboard
+  </button>
+  <div class="sidebar-section">Agenda</div>
+  <button class="nav-item" onclick="showPage('marcar')">
+    <span class="icon">📅</span> Marcar Consulta
+  </button>
+  <button class="nav-item" onclick="showPage('consultas')">
+    <span class="icon">🗓️</span> Listar Consultas
+  </button>
+  <div class="sidebar-section">Cadastros</div>
+  <button class="nav-item" onclick="showPage('cadastrar-paciente')">
+    <span class="icon">👤</span> Cadastrar Paciente
+  </button>
+  <button class="nav-item" onclick="showPage('cadastrar-medico')">
+    <span class="icon">🩺</span> Cadastrar Médico
+  </button>
+  <div class="sidebar-section">Registros</div>
+  <button class="nav-item" onclick="showPage('pacientes')">
+    <span class="icon">👥</span> Pacientes
+  </button>
+  <button class="nav-item" onclick="showPage('medicos')">
+    <span class="icon">⚕️</span> Médicos
+  </button>
+  <div class="sidebar-footer">v1.0 &bull; Clínica Médica</div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <h2 id="page-title">Dashboard</h2>
+    <span id="page-badge" class="badge badge-blue">Visão Geral</span>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="welcome-banner">
+        <div>
+          <h2>Bem-vindo ao Sistema</h2>
+          <p><span class="pulse"></span>Sistema operando normalmente</p>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card blue">
+          <div class="label">Pacientes</div>
+          <div class="value" id="stat-pac">0</div>
+          <div class="sub">cadastrados</div>
+        </div>
+        <div class="stat-card green">
+          <div class="label">Médicos</div>
+          <div class="value" id="stat-med">0</div>
+          <div class="sub">cadastrados</div>
+        </div>
+        <div class="stat-card teal">
+          <div class="label">Consultas</div>
+          <div class="value" id="stat-con">0</div>
+          <div class="sub">agendadas</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Próximas Consultas</span>
+        </div>
+        <div id="dash-consultas"></div>
+      </div>
+    </div>
+
+    <!-- MARCAR CONSULTA -->
+    <div id="page-marcar" class="page">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Agendar Nova Consulta</span></div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Médico</label>
+            <select id="marcar-medico">
+              <option value="">— Selecione um médico —</option>
+            </select>
+            <span class="field-error" id="err-marcar-medico"></span>
+          </div>
+          <div class="field">
+            <label>Paciente</label>
+            <select id="marcar-paciente">
+              <option value="">— Selecione um paciente —</option>
+            </select>
+            <span class="field-error" id="err-marcar-paciente"></span>
+          </div>
+          <div class="field">
+            <label>Data da Consulta</label>
+            <input type="date" id="marcar-data">
+            <span class="field-error" id="err-marcar-data"></span>
+          </div>
+          <div class="field">
+            <label>Horário (08:00 – 19:00)</label>
+            <input type="time" id="marcar-hora" min="08:00" max="19:00">
+            <span class="field-error" id="err-marcar-hora"></span>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="marcarConsulta()">📅 Marcar Consulta</button>
+          <button class="btn btn-ghost" onclick="limparMarcar()">Limpar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LISTAR CONSULTAS -->
+    <div id="page-consultas" class="page">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Consultas Agendadas</span>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <select id="filtro-medico-consulta"
+              style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--text);font-size:0.83rem;outline:none;"
+              onchange="renderConsultas()">
+              <option value="">Todos os médicos</option>
+            </select>
+          </div>
+        </div>
+        <div id="lista-consultas"></div>
+      </div>
+    </div>
+
+    <!-- CADASTRAR PACIENTE -->
+    <div id="page-cadastrar-paciente" class="page">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Cadastrar Novo Paciente</span></div>
+        <div class="form-grid">
+          <div class="field full">
+            <label>Nome Completo</label>
+            <input type="text" id="pac-nome" placeholder="Nome do paciente">
+            <span class="field-error" id="err-pac-nome"></span>
+          </div>
+          <div class="field">
+            <label>CPF</label>
+            <input type="text" id="pac-cpf" placeholder="000.000.000-00" maxlength="14" oninput="maskCPF(this)">
+            <span class="field-error" id="err-pac-cpf"></span>
+          </div>
+          <div class="field">
+            <label>E-mail</label>
+            <input type="email" id="pac-email" placeholder="email@exemplo.com">
+            <span class="field-error" id="err-pac-email"></span>
+          </div>
+          <div class="field">
+            <label>Telefone</label>
+            <input type="text" id="pac-tel" placeholder="(85) 99999-9999" maxlength="15" oninput="maskTelefone(this)">
+            <span class="field-error" id="err-pac-tel"></span>
+          </div>
+          <div class="field">
+            <label>Endereço</label>
+            <input type="text" id="pac-end" placeholder="Rua, número, bairro">
+            <span class="field-error" id="err-pac-end"></span>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="cadastrarPaciente()">👤 Cadastrar Paciente</button>
+          <button class="btn btn-ghost" onclick="limparPac()">Limpar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CADASTRAR MÉDICO -->
+    <div id="page-cadastrar-medico" class="page">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Cadastrar Novo Médico</span></div>
+        <div class="form-grid">
+          <div class="field full">
+            <label>Nome Completo</label>
+            <input type="text" id="med-nome" placeholder="Nome do médico">
+            <span class="field-error" id="err-med-nome"></span>
+          </div>
+          <div class="field">
+            <label>CPF</label>
+            <input type="text" id="med-cpf" placeholder="000.000.000-00" maxlength="14" oninput="maskCPF(this)">
+            <span class="field-error" id="err-med-cpf"></span>
+          </div>
+          <div class="field">
+            <label>Especialização</label>
+            <input type="text" id="med-esp" placeholder="Ex: Cardiologia">
+            <span class="field-error" id="err-med-esp"></span>
+          </div>
+          <div class="field">
+            <label>CRM</label>
+            <input type="text" id="med-crm" placeholder="CRM/UF 000000">
+            <span class="field-error" id="err-med-crm"></span>
+          </div>
+          <div class="field">
+            <label>Telefone</label>
+            <input type="text" id="med-tel" placeholder="(85) 99999-9999" maxlength="15" oninput="maskTelefone(this)">
+            <span class="field-error" id="err-med-tel"></span>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="cadastrarMedico()">🩺 Cadastrar Médico</button>
+          <button class="btn btn-ghost" onclick="limparMed()">Limpar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LISTA PACIENTES -->
+    <div id="page-pacientes" class="page">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Pacientes Cadastrados</span>
+          <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" id="search-pac" placeholder="Buscar paciente..." oninput="renderPacientes()">
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>CPF</th>
+              <th>E-mail</th>
+              <th>Telefone</th>
+              <th>Endereço</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-pacientes"></tbody>
+        </table>
+        <div id="empty-pacientes" class="empty-state" style="display:none">
+          <div class="icon">👥</div>
+          <div>Nenhum paciente cadastrado</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LISTA MÉDICOS -->
+    <div id="page-medicos" class="page">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Médicos Cadastrados</span>
+          <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" id="search-med" placeholder="Buscar médico..." oninput="renderMedicos()">
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Especialização</th>
+              <th>CRM</th>
+              <th>CPF</th>
+              <th>Telefone</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-medicos"></tbody>
+        </table>
+        <div id="empty-medicos" class="empty-state" style="display:none">
+          <div class="icon">⚕️</div>
+          <div>Nenhum médico cadastrado</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- MODAL CONFIRMAR DESMARCAR -->
+<div class="modal-overlay" id="modal-desmarcar">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Desmarcar Consulta</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--muted);font-size:0.9rem;">
+        Tem certeza que deseja desmarcar a consulta de
+        <strong id="modal-pac-nome" style="color:var(--text)"></strong> com
+        <strong id="modal-med-nome" style="color:var(--text)"></strong> no horário
+        <strong id="modal-horario"  style="color:var(--accent)"></strong>?
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost"  onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-danger" onclick="confirmarDesmarcar()">Desmarcar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
